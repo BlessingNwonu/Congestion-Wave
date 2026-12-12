@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173e39"><title>Brake One Car · Traffic wave experiment</title>
+<link rel="stylesheet" href="style.css"><script defer src="model.js"></script><script defer src="density.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="top"><span class="wordmark"><span class="mark" aria-hidden="true">≈</span> Traffic wave lab</span><a href="#methods">Model notes ↘</a></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">Ring-road experiment</p><h1>Brake one car.</h1><p class="question">Can linear stability predict how many waves first emerge?</p></div></section>
+<form id="setup" class="setup">
+<div class="regime"><label>Experiment<select id="massMode"><option value="physical">Physical cars</option><option value="fixedDensity">Fixed-density refinement</option></select></label><label id="holdControl">When editing density<select id="densityHold"><option value="length">Keep ring length</option><option value="count">Keep car count</option></select></label><p id="relation"></p></div>
+<div class="fields">
+<label><span id="lengthLabel">Ring length (km)</span><input id="length" type="number" step="any" value="2" required></label>
+<label>Distance unit<select id="unit"><option value="km">Kilometres (km)</option><option value="m">Metres (m)</option></select></label>
+<label><span id="countLabel">Number of cars</span><input id="particles" type="number" min="2" step="1" value="108" required></label>
+<label><span id="densityLabel">Mean density (veh/km)</span><input id="density" type="number" step="any" value="54" aria-describedby="densityFeedback" required></label>
+</div>
+<p id="densityFeedback" role="status"></p>
+<div class="initial">
+<label>Car IDs to brake<input id="brakedCars" type="text" value="0" aria-describedby="brakeHint"></label>
+<label>Speed reduction (%)<input id="reduction" type="number" min="0" max="100" step="any" value="2" required></label>
+<button class="quiet" id="cancel" type="button" hidden>Cancel calculation</button>
+</div>
+<p id="brakeHint">Tap cars on the ring or enter their IDs to brake them together at 0 s.</p><div class="readings"><div><span>Initial spacing · L/N</span><strong id="gap"></strong></div>
+<div><span>Equilibrium speed</span><strong id="free"></strong></div><div><span>Speed after braking</span><strong id="slowed"></strong></div>
+<div><span>Mass per particle · κ</span><strong id="mass"></strong></div></div><p id="status" role="status"></p></form>
+<div class="visuals">
+<section class="dark card"><div class="panelhead"><h2>Ring road</h2><span class="unit" id="ringScale">2 km · clockwise</span></div>
+<canvas id="ring" role="img" aria-label="Clockwise ring road with particles colored by speed with initially selected cars outlined"></canvas>
+<div class="darkfoot"><span><i class="hollow"></i> Selected cars</span><span class="colorbar">Slower <i></i> Faster</span></div></section>
+<section class="light card"><div class="panelhead"><h2>Space–time trajectories</h2><span class="unit" id="historyWindow">0–720 s</span></div>
+<canvas id="history" role="img" aria-label="Particle trajectories with time increasing upward and road position increasing rightward"></canvas>
+<div class="lightfoot"><i class="swatch tracked"></i> Selected cars <span class="subtle">·</span> <span>Time increases upward. The line marks playback time.</span></div></section>
+</div>
+<section class="transport" aria-label="Playback"><button id="brake" class="primary">Brake one car</button><button id="play" class="quiet" aria-label="Play from selected time">Play</button><label class="timeline">Simulation time (s)<input type="range" id="time" value="0" step="1" min="0" max="720"></label><output id="clock" for="time"></output><button id="jump" class="quiet jump">Go to onset</button></section>
+<section class="density-section" aria-label="Space–time density comparison">
+<div class="density-head"><h2>Space–time density</h2><label class="fit">Time window<select id="timeWindow"><option value="full">Full run</option><option value="120">120 s detail</option></select></label></div>
+<div class="density-pair">
+<section class="light card"><div class="panelhead"><h3>Microscopic density</h3><span class="unit">Car headways</span></div><canvas id="microDensity" role="img" aria-label="Microscopic density by road position and time"></canvas></section>
+<section class="light card"><div class="panelhead"><h3>Macroscopic density</h3><span class="unit">ARZ with relaxation</span></div><canvas id="macroDensity" role="img" aria-label="ARZ density by road position and time"></canvas></section>
+</div>
+<div class="density-key"><strong id="densityUnits"></strong><span id="densityLow"></span><i id="densityRamp"></i><span id="densityHigh"></span></div>
+<p class="density-probe" id="densityProbe" aria-live="polite"></p></section>
+<section class="analysis"><div class="sectiontitle"><div><p class="eyebrow">Linear stability</p><h2>Prediction &amp; observation</h2></div><button class="quiet" id="export">Export CSV ↓</button></div>
+<div class="metrics" aria-live="polite">
+<div><span>Fastest growing mode</span><strong id="prediction"></strong><small id="predictionNote"></small></div>
+<div><span>Dominant mode at onset</span><strong id="observed"></strong><small id="observedNote"></small></div>
+<div><span>Slow regions at onset</span><strong id="bands"></strong><small id="bandsNote"></small></div>
+</div>
+<div class="graph card"><div class="panelhead"><h3>Growth rate by mode</h3><label class="fit">Fit window<select id="fit"><option value="20,60">20–60 s</option><option selected value="60,120">60–120 s</option><option value="120,180">120–180 s</option></select></label></div>
+<div class="chartlegend"><span><i class="swatch theory"></i> Linear prediction</span><span><i class="point"></i> Measured slope</span><label>Horizontal axis <select id="modeAxis"><option value="k">Wavenumber</option><option value="mode">Mode number</option></select></label><label><input type="checkbox" id="allModes"> All modes</label></div>
+<p id="comparison" class="comparison"></p>
+<canvas id="dispersion" role="img" aria-label="Theoretical growth rate and fitted log-amplitude slope at discrete ring modes"></canvas>
+<p class="readout" id="rateNote"></p><p class="readout">The line predicts growth about uniform flow. The points measure how the modes excited by your brake pattern evolve.</p></div>
+</section>
+<details id="methods"><summary>Model &amp; measurement notes</summary>
+<p><b>Dynamics.</b> On the ring, ẋ<sub>j</sub> = u<sub>j</sub> and ρ<sub>j</sub> = κ/(x<sub>j+1</sub> − x<sub>j</sub>). Each car accelerates at (ρ<sub>j</sub>² h′(ρ<sub>j</sub>)/κ)(u<sub>j+1</sub> − u<sub>j</sub>) + (U(ρ<sub>j</sub>) − u<sub>j</sub>)/τ. The illustrative functions are U(ρ) = 30/[1 + exp((ρ − 0.050)/0.012)] m/s and h(ρ) = 13 log(ρ/ρ<sub>ref</sub>) m/s, with density in veh/m and τ = 30 s.</p>
+<p><b>Initial condition.</b> Cars start equally spaced at x<sub>j</sub> = jL/N. At time zero each selected car starts at (1 − ε)U(ρ̄), where ε is the percentage reduction divided by 100. Every other car starts at U(ρ̄). All cars then follow the same unforced equations. Selecting several IDs slows several drivers simultaneously. A 0% reduction gives uniform flow.</p>
+<p><b>Density maps.</b> The left map assigns κ/(x<sub>j+1</sub> − x<sub>j</sub>) to each car’s forward headway and averages it over road cells, including the periodic boundary. The right map independently solves the periodic ARZ balance laws for ρ and ρw, where w = u + h(ρ). The mass flux is ρu, the second flux is ρuw and the source for ρw is ρ(U(ρ) − u)/τ. Both maps start with uniform density. In ARZ, each selected car’s speed reduction covers its initial forward headway, averaged into the road grid. The solver uses 384 finite-volume cells, limited linear reconstruction, a Rusanov flux and split relaxation. Grid diffusion affects the sharpness of the ARZ waves. Both maps share one density scale over the full run.</p>
+<p><b>Car count.</b> For physical cars, κ = 1 and ρ̄ = N/L. Editing N or L updates the density. When you edit density, choose which quantity to keep. With ring length fixed, the nearest whole car count determines the realized density. With count fixed, the new length is N/ρ̄. In fixed-density refinement, N counts numerical particles and each represents κ = ρ̄L/N vehicles.</p>
+<p><b>Linear prediction.</b> For each m = 1,…,⌊N/2⌋ set D = exp(2πim/N) − 1, a = ρ̄²h′(ρ̄)/κ and b = −ρ̄²U′(ρ̄)/κ. Solve λ² + (1/τ − aD)λ − bD/τ = 0. The predicted growth rate is the larger real part of the two roots, in s⁻¹. The physical wavenumber is k = 2πm/L.</p>
+<p><b>Measured growth.</b> Take the discrete Fourier transform of the deviations from mean speed over car index at every 2 s sample. For each mode, fit a straight line to log amplitude versus time in the selected window. Its slope estimates growth in s⁻¹.</p>
+<p>Onset is the first 2 s sample at which the standard deviation of particle speeds reaches 1% of the uniform equilibrium speed. At that instant we report the largest nonzero-frequency speed amplitude and count connected regions below the mean speed minus half a standard deviation, including across the ring boundary. The count depends on this threshold. Playback starts at 0 s. Go to onset selects the first sample that meets the threshold.</p>
+<p>The CSV contains the parameters, modal amplitudes, fitted slopes, theoretical rates and slow-region counts. The repository README gives the equations and verification command.</p></details>
+<noscript>This experiment requires JavaScript.</noscript>
+</main></body></html>
